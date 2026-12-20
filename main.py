@@ -5,6 +5,9 @@ import database as db
 from importer import import_csv
 from vehicle_importer import import_vehicles
 
+USD_PER_EUR = Decimal("1.0704")
+CURRENCIES = {"USD": ("$", USD_PER_EUR), "EUR": ("€", Decimal(1))}
+currency = "USD"
 
 def ask_text(prompt, default=None):
     hint = f" [{default}]" if default is not None else ""
@@ -35,16 +38,21 @@ def ask_int(prompt, default=None, minimum=0):
 
 
 def ask_price(prompt, default_cents=None):
-    default = None if default_cents is None else f"{default_cents / 100:.2f}"
+    rate = CURRENCIES[currency][1]
+    default = None
+    if default_cents is not None:
+        default = f"{default_cents * rate / 100:.2f}"
     while True:
-        text = ask_text(prompt, default).lstrip("$€")
+        text = ask_text(f"{prompt} ({currency})", default)
+        if text == default:
+            return default_cents
         try:
-            amount = Decimal(text)
+            amount = Decimal(text.lstrip("$€"))
             if amount.is_finite() and 0 <= amount <= 1_000_000:
-                return int(round(amount * 100))
+                return int(round(amount * 100 / rate))
         except InvalidOperation:
             pass
-        print("  Please enter a price such as $4.99")
+        print("  Please enter a price such as 4.99")
 
 
 def ask_item(conn):
@@ -54,9 +62,9 @@ def ask_item(conn):
     return item
 
 
-
 def money(cents):
-    return f"€{cents / 100:,.2f}"
+    symbol, rate = CURRENCIES[currency]
+    return f"{symbol}{cents * rate / 100:,.2f}"
 
 
 def print_items(items):
@@ -180,6 +188,15 @@ def filter_category(conn):
     category = ask_text("Category (Car, Truck, Motorcycle, Used Listing)")
     print_items(db.items_by_category(conn, category))
 
+def switch_currency(conn):
+    global currency
+    choice = ask_text("Show prices in USD or EUR", currency).upper()
+    if choice in CURRENCIES:
+        currency = choice
+        print(f"Prices are now shown in {currency}.")
+    else:
+        print("Please type USD or EUR. Nothing changed.")
+
 
 MENU = {
     "1": ("Add item", add),
@@ -194,6 +211,7 @@ MENU = {
     "10": ("Import items from CSV", load_csv),
     "11": ("Import vehicle JSON files", load_vehicles),
     "12": ("Filter by category", filter_category),
+    "13": ("Switch currency (USD/EUR)", switch_currency),
 }
 
 
