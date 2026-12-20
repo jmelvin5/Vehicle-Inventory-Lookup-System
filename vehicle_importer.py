@@ -36,6 +36,7 @@ def import_vehicles(conn, folder="."):
             continue
         with open(path, encoding="utf-8") as file:
             records = json.load(file)
+        print(f"Loading {len(records)} records from {filename}...")
         for record in records:
             price = record.get("price_eur")
             if price is None:
@@ -46,4 +47,5 @@ def import_vehicles(conn, folder="."):
                         round((price or 0) * 100), record.get("reorder_level", 0))
             existing.add(name.lower())
             added += 1
+        print(f"  Done: {category}")
     return added, unpriced, missing
