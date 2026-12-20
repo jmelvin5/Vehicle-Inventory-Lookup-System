@@ -186,7 +186,7 @@ def load_vehicles(conn):
 
 def filter_category(conn):
     category = ask_text("Category (Car, Truck, Motorcycle, Used Listing)")
-    print_items(db.items_by_category(conn, category))
+    print_items(db.items_in_category(conn, category))
 
 def switch_currency(conn):
     global currency
@@ -196,6 +196,11 @@ def switch_currency(conn):
         print(f"Prices are now shown in {currency}.")
     else:
         print("Please type USD or EUR. Nothing changed.")
+
+def look_id(conn):
+    item = ask_item(conn)
+    if item:
+        print_items([item])
 
 
 MENU = {
@@ -212,6 +217,7 @@ MENU = {
     "11": ("Import vehicle JSON files", load_vehicles),
     "12": ("Filter by category", filter_category),
     "13": ("Switch currency (USD/EUR)", switch_currency),
+    "14": ("Look up item by ID", lookup_id),
 }
 
 
