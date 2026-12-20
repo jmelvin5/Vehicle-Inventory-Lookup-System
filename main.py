@@ -197,7 +197,7 @@ def switch_currency(conn):
     else:
         print("Please type USD or EUR. Nothing changed.")
 
-def look_id(conn):
+def lookup_id(conn):
     item = ask_item(conn)
     if item:
         print_items([item])
